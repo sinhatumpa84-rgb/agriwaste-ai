@@ -79,8 +79,9 @@ export async function testAIConnection(): Promise<AIConnectionResult> {
   let response: Response
   try {
     response = await fetchWithTimeout(`${apiBase}/api/ai/test`, { method: 'GET' }, CONNECTION_TEST_TIMEOUT_MS)
-  } catch {
-    throw new AIRequestError('Cannot reach the AgriWaste AI server, or the connection test timed out. Please try again.')
+  } catch (error) {
+    if (error instanceof AIRequestError) throw error
+    throw new AIRequestError('Cannot reach the AgriWaste AI server. Start the backend and try again.')
   }
 
   let result: AIConnectionResult
@@ -93,10 +94,21 @@ export async function testAIConnection(): Promise<AIConnectionResult> {
     throw new AIRequestError('The server returned an invalid connection-test response.', 'INVALID_RESPONSE', response.status)
   }
   const envelope = result as AIConnectionResult & { error?: { code?: string; message?: string } }
-  if (envelope.success === false && envelope.error?.code === 'RATE_LIMITED') {
-    return { success: false, status: 'rate_limited', message: envelope.error.message ?? 'Too many AI requests. Wait and try again.' }
+  if (envelope.success === false && envelope.error) {
+    const statuses: Record<string, string> = {
+      RATE_LIMITED: 'rate_limited',
+      GROQ_NOT_CONFIGURED: 'api_key_missing',
+      GROQ_AUTHENTICATION_FAILED: 'authentication_failed',
+      GROQ_QUOTA_BILLING: 'quota_billing_issue',
+      GROQ_MODEL_UNAVAILABLE: 'unsupported_model',
+    }
+    return {
+      success: false,
+      status: statuses[envelope.error.code ?? ''] ?? 'connection_error',
+      message: envelope.error.message ?? 'The AI connection test failed.',
+    }
   }
-  if (typeof result.success !== 'boolean' || typeof result.status !== 'string' || typeof result.message !== 'string') {
+  if (typeof result.success !== 'boolean' || typeof result.status !== 'string' || typeof result.message !== 'string' || (!response.ok && result.success)) {
     throw new AIRequestError('The server returned an invalid connection-test response.', 'INVALID_RESPONSE', response.status)
   }
   return result

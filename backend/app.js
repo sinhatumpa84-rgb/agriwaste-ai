@@ -6,25 +6,19 @@ import { existsSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import aiRoutes from './routes/ai.js'
+import { isGroqConfigured } from './services/groqService.js'
 
 const app = express()
-const allowedOrigins = new Set((process.env.FRONTEND_ORIGIN || 'http://localhost:5173').split(',').map((origin) => origin.trim()).filter(Boolean))
+const allowedOrigin = process.env.FRONTEND_ORIGIN || 'http://localhost:5173'
 const distPath = resolve(dirname(fileURLToPath(import.meta.url)), '../dist')
 
 app.disable('x-powered-by')
 app.use(helmet())
-app.use(cors({
-  origin: (origin, callback) => callback(null, !origin || allowedOrigins.has(origin)),
-  methods: ['GET', 'POST'],
-  allowedHeaders: ['Content-Type'],
-}))
+app.use(cors({ origin: allowedOrigin, methods: ['GET', 'POST'], allowedHeaders: ['Content-Type'] }))
 app.use(express.json({ limit: '20kb', strict: true }))
 
 app.get('/api/health', (_request, response) => {
-  const key = process.env.GROQ_API_KEY?.trim().toLowerCase()
-  const placeholders = new Set(['your_groq_api_key', 'your_groq_api_key_here', 'replace_me', 'changeme'])
-  const aiConfigured = Boolean(key && !placeholders.has(key))
-  return response.json({ success: true, data: { status: 'ok', aiConfigured } })
+  return response.json({ success: true, data: { status: 'ok', aiConfigured: isGroqConfigured() } })
 })
 
 const aiLimiter = rateLimit({

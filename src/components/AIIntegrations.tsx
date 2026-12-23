@@ -133,7 +133,8 @@ export function AIChatWidget() {
     try { const saved = localStorage.getItem('agri-ai-chat'); return saved ? JSON.parse(saved) as ChatMessage[] : [] } catch { return [] }
   })
   const widgetRef = useRef<HTMLDivElement>(null)
-  const messagesRef = useRef<HTMLDivElement>(null)
+  const endRef = useRef<HTMLDivElement>(null)
+  useEffect(() => { localStorage.setItem('agri-ai-chat', JSON.stringify(messages.slice(-16))); endRef.current?.scrollIntoView({ behavior: 'smooth' }) }, [messages])
   useEffect(() => {
     const widget = widgetRef.current
     if (!widget) return
@@ -155,11 +156,6 @@ export function AIChatWidget() {
       window.removeEventListener('resize', updateVisibleViewport)
     }
   }, [])
-  useEffect(() => {
-    localStorage.setItem('agri-ai-chat', JSON.stringify(messages.slice(-16)))
-    const conversation = messagesRef.current
-    if (conversation) conversation.scrollTop = conversation.scrollHeight
-  }, [messages, busy, error])
   async function checkConnection() {
     setConnection({ state: 'checking', label: 'Checking connection...', detail: '' })
     try {
@@ -194,6 +190,6 @@ export function AIChatWidget() {
     finally { setBusy(false) }
   }
   return <div ref={widgetRef} className="ai-chat-widget"><button className="ai-chat-launch" onClick={() => setOpen((value) => !value)} aria-expanded={open} aria-label={open ? 'Close AI assistant' : 'Open AI assistant'}>{open ? <X size={19} /> : <MessageCircle size={19} />}<span>{open ? 'Close assistant' : 'Ask AgriWaste AI'}</span><ChevronDown size={14} className={open ? 'chat-chevron-open' : ''} /></button>
-    {open && <section className="ai-chat-panel" aria-label="AgriWaste AI assistant"><header><span className="ai-chat-avatar"><Bot size={18} /></span><div><strong>AgriWaste AI Assistant</strong><small>Informational guidance</small></div><button onClick={() => { setMessages([]); localStorage.removeItem('agri-ai-chat'); setError('') }} aria-label="Clear chat history" title="Clear chat history"><X size={15} /></button></header><div className={`ai-connection-row ${connection.state}`}><div className="ai-connection-copy" role="status" aria-live="polite"><span className="ai-connection-label">{connection.label}</span>{connection.detail && <small>{connection.detail}</small>}</div><button className="button button-outline ai-connection-test" type="button" onClick={checkConnection} disabled={connection.state === 'checking'}>{connection.state === 'checking' && <LoaderCircle className="spin" size={13} />}Test AI Connection</button></div><div ref={messagesRef} className="ai-chat-messages">{messages.length === 0 && <div className="chat-empty"><Sparkles size={20} /><strong>What can I help you explore?</strong><p>Ask about composting, crop residues, biogas, biofertilizer, or agricultural plastics.</p></div>}{messages.map((item, index) => <div className={`chat-message ${item.role}`} key={`${index}-${item.role}`}><span>{item.role === 'assistant' ? <Bot size={13} /> : 'You'}</span><p>{item.content}</p></div>)}{busy && <div className="chat-thinking"><LoaderCircle className="spin" size={15} />Waiting for the AI response…</div>}{error && <div className="ai-error chat-error" role="alert"><strong>Assistant unavailable</strong><p>{error}</p></div>}</div><form className="ai-chat-form" onSubmit={submit}><textarea value={message} onChange={(event) => setMessage(event.target.value)} rows={2} maxLength={2500} placeholder="Ask an agricultural waste question…" aria-label="Message to AI assistant" /><button type="submit" disabled={busy || !message.trim()} aria-label="Send message"><Send size={16} /></button></form><small className="chat-footnote"><ShieldCheck size={12} /> AI answers can be incomplete. Verify safety and local guidance.</small></section>}
+    {open && <section className="ai-chat-panel" aria-label="AgriWaste AI assistant"><header><span className="ai-chat-avatar"><Bot size={18} /></span><div><strong>AgriWaste AI Assistant</strong><small>Informational guidance</small></div><button onClick={() => { setMessages([]); localStorage.removeItem('agri-ai-chat'); setError('') }} aria-label="Clear chat history" title="Clear chat history"><X size={15} /></button></header><div className={`ai-connection-row ${connection.state}`}><div className="ai-connection-copy" role="status" aria-live="polite"><span className="ai-connection-label">{connection.label}</span>{connection.detail && <small>{connection.detail}</small>}</div><button className="button button-outline ai-connection-test" type="button" onClick={checkConnection} disabled={connection.state === 'checking'}>{connection.state === 'checking' && <LoaderCircle className="spin" size={13} />}Test AI Connection</button></div><div className="ai-chat-messages">{messages.length === 0 && <div className="chat-empty"><Sparkles size={20} /><strong>What can I help you explore?</strong><p>Ask about composting, crop residues, biogas, biofertilizer, or agricultural plastics.</p></div>}{messages.map((item, index) => <div className={`chat-message ${item.role}`} key={`${index}-${item.role}`}><span>{item.role === 'assistant' ? <Bot size={13} /> : 'You'}</span><p>{item.content}</p></div>)}{busy && <div className="chat-thinking"><LoaderCircle className="spin" size={15} />Waiting for the AI response…</div>}{error && <div className="ai-error chat-error" role="alert"><strong>Assistant unavailable</strong><p>{error}</p></div>}<div ref={endRef} /></div><form className="ai-chat-form" onSubmit={submit}><textarea value={message} onChange={(event) => setMessage(event.target.value)} rows={2} maxLength={2500} placeholder="Ask an agricultural waste question…" aria-label="Message to AI assistant" /><button type="submit" disabled={busy || !message.trim()} aria-label="Send message"><Send size={16} /></button></form><small className="chat-footnote"><ShieldCheck size={12} /> AI answers can be incomplete. Verify safety and local guidance.</small></section>}
   </div>
 }

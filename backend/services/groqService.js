@@ -14,9 +14,14 @@ export class AIServiceError extends Error {
   }
 }
 
+export function isGroqConfigured() {
+  const apiKey = process.env.GROQ_API_KEY?.trim()
+  return Boolean(apiKey && !placeholderKeys.has(apiKey.toLowerCase()))
+}
+
 function getClient() {
   const apiKey = process.env.GROQ_API_KEY?.trim()
-  if (!apiKey || placeholderKeys.has(apiKey.toLowerCase())) {
+  if (!isGroqConfigured()) {
     throw new AIServiceError('GROQ_NOT_CONFIGURED', 'AI service is not configured. Set GROQ_API_KEY in the backend runtime environment, then restart or redeploy the service.', 503)
   }
   if (!client) client = new Groq({ apiKey, timeout: 30_000, maxRetries: 1 })
