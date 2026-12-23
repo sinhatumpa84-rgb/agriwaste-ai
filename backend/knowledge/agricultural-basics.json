@@ -1,0 +1,23 @@
+[
+  {
+    "id": "composting-agricultural-organics",
+    "title": "Composting agricultural organic materials",
+    "source": "FAO, On-farm composting methods, chapter 1",
+    "url": "https://www.fao.org/4/y5104e/y5104e05.htm",
+    "content": "Composting is managed microbial decomposition of organic material. The FAO guide identifies crop residues, animal wastes and food waste among materials that may be composted when the process and feedstock are suitable. Aerobic composting depends on oxygen supply; aeration, turning, particle size, pile structure, moisture, nutrient balance and climate affect process performance. Active decomposition should be followed by curing before use. Results depend on material and local conditions; do not assume a pile achieved pathogen or weed-seed reduction without validated process controls."
+  },
+  {
+    "id": "vermicomposting",
+    "title": "Vermicomposting overview",
+    "source": "FAO, On-farm composting methods, chapter 1",
+    "url": "https://www.fao.org/4/y5104e/y5104e05.htm",
+    "content": "Vermicomposting uses earthworms as part of the biological processing of organic material. It is distinct from ordinary thermophilic hot composting and depends on suitable feedstock and conditions for earthworms. Do not send hot, contaminated, salty, oily or otherwise unsuitable material into a worm system without checking a locally validated guide."
+  },
+  {
+    "id": "soil-organic-matter",
+    "title": "Compost and soil organic matter",
+    "source": "FAO, On-farm composting methods, chapter 1",
+    "url": "https://www.fao.org/4/y5104e/y5104e05.htm",
+    "content": "The FAO guide describes compost as a source of organic matter that can support soil physical, chemical and biological properties and nutrient cycling. Benefits depend on compost quality, soil, crop and application practices; do not promise a specific yield increase or fertilizer replacement without local evidence."
+  }
+]
