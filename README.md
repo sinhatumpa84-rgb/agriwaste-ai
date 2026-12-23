@@ -8,6 +8,10 @@
 2. Set `GROQ_MODEL` to an active chat model available to your account. If it is blank, the backend fetches the authenticated account's model list and selects a listed text-chat model at runtime; the connection test then verifies it with an actual completion.
 3. `.env.example` and `backend/.env.example` contain blank placeholders only. No API key belongs in either file.
 
+## Deploy on Vercel
+
+The Vite frontend is deployed as static assets. Vercel routes `/api/*` to the server-side Express app exported from `api/[...path].js`; do not rely on `npm start` or uploading `backend/.env` for Vercel's serverless runtime. Add `GROQ_API_KEY` (and optionally `GROQ_MODEL`) in the Vercel project's Environment Variables for each environment you deploy (Production, Preview, and Development as needed), then redeploy. The key must not use a `VITE_` prefix. `GET /api/health` reports whether a non-placeholder key is available; `GET /api/ai/test` verifies the actual Groq request.
+
 ## Run locally
 
 Use two terminals from the project root:
