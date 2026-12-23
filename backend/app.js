@@ -18,7 +18,12 @@ app.use(cors({ origin: allowedOrigin, methods: ['GET', 'POST'], allowedHeaders: 
 app.use(express.json({ limit: '20kb', strict: true }))
 
 app.get('/api/health', (_request, response) => {
-  return response.json({ success: true, data: { status: 'ok', aiConfigured: isGroqConfigured() } })
+  return response.json({
+    success: true,
+    status: 'ok',
+    service: 'AgriWaste AI API',
+    data: { status: 'ok', aiConfigured: isGroqConfigured() },
+  })
 })
 
 const aiLimiter = rateLimit({
@@ -29,6 +34,7 @@ const aiLimiter = rateLimit({
   message: { success: false, error: { code: 'RATE_LIMITED', message: 'Too many AI requests. Please wait a minute and try again.' } },
 })
 app.use('/api/ai', aiLimiter, aiRoutes)
+app.use('/api', aiLimiter, aiRoutes)
 
 if (existsSync(distPath)) {
   app.use(express.static(distPath))

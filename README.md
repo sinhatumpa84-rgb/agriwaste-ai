@@ -10,7 +10,7 @@
 
 ## Deploy on Vercel
 
-The Vite frontend is deployed as static assets. Vercel routes `/api/*` to the server-side Express app exported from `api/[...path].js`; do not rely on `npm start` or uploading `backend/.env` for Vercel's serverless runtime. Add `GROQ_API_KEY` (and optionally `GROQ_MODEL`) in the Vercel project's Environment Variables for each environment you deploy (Production, Preview, and Development as needed), then redeploy. The key must not use a `VITE_` prefix. `GET /api/health` reports whether a non-placeholder key is available; `GET /api/ai/test` verifies the actual Groq request.
+The Vite frontend is deployed as static assets. `vercel.json` rewrites `/api/*` to the root `api/index.js` Vercel Function, which forwards requests to the existing Express app while restoring the original API path. Do not rely on `npm start` or uploading `backend/.env` for Vercel's serverless runtime. Add `GROQ_API_KEY` (and optionally `GROQ_MODEL`) in the Vercel project's Environment Variables for each environment you deploy (Production, Preview, and Development as needed), then redeploy. The key must not use a `VITE_` prefix. `GET /api/health` reports whether a non-placeholder key is available; `GET /api/ai/test` verifies the actual Groq request. Chat is available at the existing `POST /api/ai/chat` path and the compatible alias `POST /api/chat`.
 
 ## Run locally
 
